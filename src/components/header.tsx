@@ -1,0 +1,97 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { ChefHat, Heart, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+
+const Header = () => {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+
+  const navLinks = [
+    { href: '#', label: 'Browse' },
+    { href: '#', label: 'Sell' },
+    { href: '#', label: 'About Us' },
+    { href: '#', label: 'Contact' },
+  ];
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2 font-bold text-lg">
+          <ChefHat className="h-7 w-7 text-primary" />
+          <span className="font-headline">Kravings</span>
+        </Link>
+
+        <nav className="hidden md:flex items-center gap-6">
+          {navLinks.map((link) => (
+            <Link key={link.label} href={link.href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input type="search" placeholder="Search products..." className="pl-9 w-48 lg:w-64" />
+            </div>
+            <Button variant="ghost" size="icon" aria-label="Watchlist">
+              <Heart className="h-5 w-5" />
+            </Button>
+            <Button variant="ghost" size="icon" aria-label="Shopping Cart">
+              <ShoppingCart className="h-5 w-5" />
+            </Button>
+            <Button variant="ghost" size="icon" aria-label="User Profile">
+              <User className="h-5 w-5" />
+            </Button>
+          </div>
+
+          <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
+                <Menu className="h-6 w-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-full max-w-sm">
+              <div className="flex flex-col h-full">
+                <div className="flex items-center justify-between p-4 border-b">
+                   <Link href="/" className="flex items-center gap-2 font-bold text-lg" onClick={() => setIsMobileMenuOpen(false)}>
+                      <ChefHat className="h-7 w-7 text-primary" />
+                      <span className="font-headline">Kravings</span>
+                    </Link>
+                  <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(false)} aria-label="Close menu">
+                    <X className="h-6 w-6" />
+                  </Button>
+                </div>
+                <nav className="flex-grow p-4 flex flex-col gap-4">
+                  {navLinks.map((link) => (
+                    <Link key={link.label} href={link.href} className="text-lg font-medium" onClick={() => setIsMobileMenuOpen(false)}>
+                      {link.label}
+                    </Link>
+                  ))}
+                </nav>
+                <div className="p-4 border-t flex items-center justify-around">
+                  <Button variant="ghost" size="icon" aria-label="Watchlist">
+                    <Heart className="h-6 w-6" />
+                  </Button>
+                  <Button variant="ghost" size="icon" aria-label="Shopping Cart">
+                    <ShoppingCart className="h-6 w-6" />
+                  </Button>
+                  <Button variant="ghost" size="icon" aria-label="User Profile">
+                    <User className="h-6 w-6" />
+                  </Button>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+export default Header;
