@@ -12,3 +12,13 @@ export interface Vendor {
   id: string;
   name:string;
 }
+
+export type UserRole = 'consumer' | 'vendor';
+
+export interface User {
+  id: string;
+  email: string;
+  phoneNumber: string;
+  role: UserRole;
+  // other user fields
+}

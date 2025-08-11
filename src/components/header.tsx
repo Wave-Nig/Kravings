@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ChefHat, Heart, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
+import { ChefHat, Heart, Menu, Search, ShoppingCart, User, X, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -11,10 +11,10 @@ const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
   const navLinks = [
-    { href: '#', label: 'Browse' },
-    { href: '#', label: 'Sell' },
-    { href: '#', label: 'About Us' },
-    { href: '#', label: 'Contact' },
+    { href: '/#browse', label: 'Browse' },
+    { href: '/#sell', label: 'Sell' },
+    { href: '/#about', label: 'About Us' },
+    { href: '/#contact', label: 'Contact' },
   ];
 
   return (
@@ -45,9 +45,19 @@ const Header = () => {
             <Button variant="ghost" size="icon" aria-label="Shopping Cart">
               <ShoppingCart className="h-5 w-5" />
             </Button>
-            <Button variant="ghost" size="icon" aria-label="User Profile">
-              <User className="h-5 w-5" />
-            </Button>
+            <Link href="/wallet">
+              <Button variant="ghost" size="icon" aria-label="Wallet">
+                <Wallet className="h-5 w-5" />
+              </Button>
+            </Link>
+            <Link href="/profile">
+              <Button variant="ghost" size="icon" aria-label="User Profile">
+                <User className="h-5 w-5" />
+              </Button>
+            </Link>
+            <Link href="/login">
+             <Button>Login</Button>
+            </Link>
           </div>
 
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
@@ -73,6 +83,9 @@ const Header = () => {
                       {link.label}
                     </Link>
                   ))}
+                   <Link href="/login" className="text-lg font-medium" onClick={() => setIsMobileMenuOpen(false)}>
+                      Login
+                    </Link>
                 </nav>
                 <div className="p-4 border-t flex items-center justify-around">
                   <Button variant="ghost" size="icon" aria-label="Watchlist">
@@ -81,9 +94,16 @@ const Header = () => {
                   <Button variant="ghost" size="icon" aria-label="Shopping Cart">
                     <ShoppingCart className="h-6 w-6" />
                   </Button>
-                  <Button variant="ghost" size="icon" aria-label="User Profile">
-                    <User className="h-6 w-6" />
-                  </Button>
+                   <Link href="/wallet">
+                    <Button variant="ghost" size="icon" aria-label="Wallet">
+                      <Wallet className="h-6 w-6" />
+                    </Button>
+                  </Link>
+                  <Link href="/profile">
+                    <Button variant="ghost" size="icon" aria-label="User Profile">
+                      <User className="h-6 w-6" />
+                    </Button>
+                  </Link>
                 </div>
               </div>
             </SheetContent>
