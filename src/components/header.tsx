@@ -1,18 +1,28 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChefHat, Heart, Menu, Search, ShoppingCart, User, X, Wallet, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useToast } from '@/hooks/use-toast';
+import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useRouter } from 'next/navigation';
 
 const Header = () => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
-  // Mock authentication state. In a real app, this would come from a context or auth store.
-  const [isLoggedIn, setIsLoggedIn] = React.useState(false); 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [user, setUser] = useState<FirebaseUser | null>(null);
   const { toast } = useToast();
+  const router = useRouter();
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const navLinks = [
     { href: '/#browse', label: 'Browse' },
@@ -21,21 +31,21 @@ const Header = () => {
     { href: '/#contact', label: 'Contact' },
   ];
 
-  const handleLogout = () => {
-    setIsLoggedIn(false);
-    toast({
-      title: 'Logged out',
-      description: 'You have been successfully logged out.',
-    });
-  };
-  
-  // This is a mock login function.
-  const handleLogin = () => {
-    setIsLoggedIn(true);
-    toast({
-      title: 'Logged in',
-      description: 'Welcome back!',
-    });
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: 'Logged out',
+        description: 'You have been successfully logged out.',
+      });
+      router.push('/');
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Logout Failed',
+        description: 'There was an error logging out.',
+      });
+    }
   };
 
   return (
@@ -63,7 +73,7 @@ const Header = () => {
              <Button variant="ghost" size="icon" aria-label="Shopping Cart">
               <ShoppingCart className="h-5 w-5" />
             </Button>
-            {isLoggedIn ? (
+            {user ? (
               <>
                  <Button variant="ghost" size="icon" aria-label="Watchlist">
                     <Heart className="h-5 w-5" />
@@ -85,8 +95,7 @@ const Header = () => {
               </>
             ) : (
                <Link href="/login">
-                  {/* The actual login logic is on the login page, this is just for demonstration */}
-                  <Button onClick={() => setIsLoggedIn(true)}>Login</Button>
+                  <Button>Login</Button>
                </Link>
             )}
           </div>
@@ -97,7 +106,7 @@ const Header = () => {
                 <Menu className="h-6 w-6" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-full max-w-sm">
+            <SheetContent side="right" className="w-full max-w-sm p-0">
               <div className="flex flex-col h-full">
                 <div className="flex items-center justify-between p-4 border-b">
                    <Link href="/" className="flex items-center gap-2 font-bold text-lg" onClick={() => setIsMobileMenuOpen(false)}>
@@ -114,7 +123,7 @@ const Header = () => {
                       {link.label}
                     </Link>
                   ))}
-                   {isLoggedIn ? (
+                   {user ? (
                      <button onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }} className="text-lg font-medium text-left">
                         Logout
                       </button>
@@ -128,18 +137,18 @@ const Header = () => {
                   <Button variant="ghost" size="icon" aria-label="Shopping Cart">
                     <ShoppingCart className="h-6 w-6" />
                   </Button>
-                  {isLoggedIn && (
+                  {user && (
                     <>
                        <Button variant="ghost" size="icon" aria-label="Watchlist">
                         <Heart className="h-6 w-6" />
                       </Button>
                       <Link href="/wallet">
-                        <Button variant="ghost" size="icon" aria-label="Wallet">
+                        <Button variant="ghost" size="icon" aria-label="Wallet" onClick={() => setIsMobileMenuOpen(false)}>
                           <Wallet className="h-6 w-6" />
                         </Button>
                       </Link>
                       <Link href="/profile">
-                        <Button variant="ghost" size="icon" aria-label="User Profile">
+                        <Button variant="ghost" size="icon" aria-label="User Profile" onClick={() => setIsMobileMenuOpen(false)}>
                           <User className="h-6 w-6" />
                         </Button>
                       </Link>
