@@ -5,3 +5,18 @@ runConfig:
   # Increase this value if you'd like to automatically spin up
   # more instances in response to increased traffic.
   maxInstances: 1
+backend:
+  # Required if you've enabled any service that needs authentication.
+  serviceAccount: kravings-mobile-service-account
+# Required if you've enabled any service that needs authentication.
+requiredAPIs:
+- servicemanagement.googleapis.com
+- servicecontrol.googleapis.com
+- apigateway.googleapis.com
+- run.googleapis.com
+- eventarc.googleapis.com
+- artifactregistry.googleapis.com
+- firestore.googleapis.com
+- identitytoolkit.googleapis.com
+- logging.googleapis.com
+- storage.googleapis.com
