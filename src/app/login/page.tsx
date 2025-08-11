@@ -11,6 +11,13 @@ import { Eye, EyeOff } from 'lucide-react';
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
+  // In a real app, you'd get this from your auth provider/context
+  const handleLoginSuccess = () => {
+    // This is a placeholder. A real app would redirect or update a global state.
+    // For now, we rely on the header's mock state change.
+    window.location.href = '/';
+  };
+
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-200px)]">
       <Card className="w-full max-w-md">
@@ -49,10 +56,10 @@ export default function LoginPage() {
                 </Button>
               </div>
             </div>
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full" onClick={handleLoginSuccess}>
               Login
             </Button>
-            <Button variant="outline" className="w-full">
+            <Button variant="outline" className="w-full" onClick={handleLoginSuccess}>
               Login with Google
             </Button>
           </div>

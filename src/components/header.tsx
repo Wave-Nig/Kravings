@@ -2,13 +2,17 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ChefHat, Heart, Menu, Search, ShoppingCart, User, X, Wallet } from 'lucide-react';
+import { ChefHat, Heart, Menu, Search, ShoppingCart, User, X, Wallet, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { useToast } from '@/hooks/use-toast';
 
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+  // Mock authentication state. In a real app, this would come from a context or auth store.
+  const [isLoggedIn, setIsLoggedIn] = React.useState(false); 
+  const { toast } = useToast();
 
   const navLinks = [
     { href: '/#browse', label: 'Browse' },
@@ -16,6 +20,23 @@ const Header = () => {
     { href: '/#about', label: 'About Us' },
     { href: '/#contact', label: 'Contact' },
   ];
+
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    toast({
+      title: 'Logged out',
+      description: 'You have been successfully logged out.',
+    });
+  };
+  
+  // This is a mock login function.
+  const handleLogin = () => {
+    setIsLoggedIn(true);
+    toast({
+      title: 'Logged in',
+      description: 'Welcome back!',
+    });
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -39,25 +60,35 @@ const Header = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input type="search" placeholder="Search products..." className="pl-9 w-48 lg:w-64" />
             </div>
-            <Button variant="ghost" size="icon" aria-label="Watchlist">
-              <Heart className="h-5 w-5" />
-            </Button>
-            <Button variant="ghost" size="icon" aria-label="Shopping Cart">
+             <Button variant="ghost" size="icon" aria-label="Shopping Cart">
               <ShoppingCart className="h-5 w-5" />
             </Button>
-            <Link href="/wallet">
-              <Button variant="ghost" size="icon" aria-label="Wallet">
-                <Wallet className="h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/profile">
-              <Button variant="ghost" size="icon" aria-label="User Profile">
-                <User className="h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/login">
-             <Button>Login</Button>
-            </Link>
+            {isLoggedIn ? (
+              <>
+                 <Button variant="ghost" size="icon" aria-label="Watchlist">
+                    <Heart className="h-5 w-5" />
+                  </Button>
+                <Link href="/wallet">
+                  <Button variant="ghost" size="icon" aria-label="Wallet">
+                    <Wallet className="h-5 w-5" />
+                  </Button>
+                </Link>
+                <Link href="/profile">
+                  <Button variant="ghost" size="icon" aria-label="User Profile">
+                    <User className="h-5 w-5" />
+                  </Button>
+                </Link>
+                <Button onClick={handleLogout} variant="outline">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
+                </Button>
+              </>
+            ) : (
+               <Link href="/login">
+                  {/* The actual login logic is on the login page, this is just for demonstration */}
+                  <Button onClick={() => setIsLoggedIn(true)}>Login</Button>
+               </Link>
+            )}
           </div>
 
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
@@ -83,27 +114,37 @@ const Header = () => {
                       {link.label}
                     </Link>
                   ))}
-                   <Link href="/login" className="text-lg font-medium" onClick={() => setIsMobileMenuOpen(false)}>
-                      Login
-                    </Link>
+                   {isLoggedIn ? (
+                     <button onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }} className="text-lg font-medium text-left">
+                        Logout
+                      </button>
+                    ) : (
+                      <Link href="/login" className="text-lg font-medium" onClick={() => setIsMobileMenuOpen(false)}>
+                        Login
+                      </Link>
+                    )}
                 </nav>
                 <div className="p-4 border-t flex items-center justify-around">
-                  <Button variant="ghost" size="icon" aria-label="Watchlist">
-                    <Heart className="h-6 w-6" />
-                  </Button>
                   <Button variant="ghost" size="icon" aria-label="Shopping Cart">
                     <ShoppingCart className="h-6 w-6" />
                   </Button>
-                   <Link href="/wallet">
-                    <Button variant="ghost" size="icon" aria-label="Wallet">
-                      <Wallet className="h-6 w-6" />
-                    </Button>
-                  </Link>
-                  <Link href="/profile">
-                    <Button variant="ghost" size="icon" aria-label="User Profile">
-                      <User className="h-6 w-6" />
-                    </Button>
-                  </Link>
+                  {isLoggedIn && (
+                    <>
+                       <Button variant="ghost" size="icon" aria-label="Watchlist">
+                        <Heart className="h-6 w-6" />
+                      </Button>
+                      <Link href="/wallet">
+                        <Button variant="ghost" size="icon" aria-label="Wallet">
+                          <Wallet className="h-6 w-6" />
+                        </Button>
+                      </Link>
+                      <Link href="/profile">
+                        <Button variant="ghost" size="icon" aria-label="User Profile">
+                          <User className="h-6 w-6" />
+                        </Button>
+                      </Link>
+                    </>
+                  )}
                 </div>
               </div>
             </SheetContent>
